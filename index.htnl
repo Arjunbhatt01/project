@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HTML Tag Validator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 0;
+    }
+    /* Navigation Bar */
+    nav {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 18px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    nav a:hover {
+      background: #34495e;
+    }
+    /* Main container */
+    .container {
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    textarea {
+      width: 80%;
+      height: 200px;
+      border: 2px solid #444;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      margin-top: 15px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      background: #3498db;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #217dbb;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Menu -->
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">About</a>
+    <a href="#">Project</a>
+    <a href="#">Contact</a>
+  </nav>
+
+  <!-- Project Section -->
+  <div class="container">
+    <h1>HTML Tag Validator (Using Stack: Push & Pop)</h1>
+
+    <textarea id="htmlInput" placeholder="Enter HTML code here..."></textarea>
+    <br>
+    <button onclick="validateHTML()">Validate</button>
+
+    <div id="result"></div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    function validateHTML() {
+      let input = document.getElementById("htmlInput").value;
+      let tags = input.match(/<\/?[^>]+>/g); // extract tags
+      let stack = []; // stack using array
+      let result = document.getElementById("result");
+
+      if (!tags) {
+        result.innerHTML = "❌ No tags found!";
+        result.style.color = "red";
+        return;
+      }
+
+      for (let tag of tags) {
+        if (tag[1] !== "/") {
+          // Opening tag → PUSH
+          stack.push(tag);
+        } else {
+          // Closing tag → POP
+          if (stack.length === 0) {
+            result.innerHTML = "❌ Extra closing tag: " + tag;
+            result.style.color = "red";
+            return;
+          }
+          let last = stack.pop();
+          // Compare names
+          let openTag = last.replace(/[<\/>]/g, "");
+          let closeTag = tag.replace(/[<\/>]/g, "").replace("/", "");
+          if (openTag !== closeTag) {
+            result.innerHTML = "❌ Mismatched tag: " + last + " with " + tag;
+            result.style.color = "red";
+            return;
+          }
+        }
+      }
+
+      if (stack.length === 0) {
+        result.innerHTML = "✅ HTML is Valid (All tags matched)";
+        result.style.color = "green";
+      } else {
+        result.innerHTML = "❌ Missing closing tag(s): " + stack.join(", ");
+        result.style.color = "red";
+      }
+    }
+  </script>
+</body>
+</html>
